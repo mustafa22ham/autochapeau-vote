@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoChapeau - Voting System</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        chapeauBurgundy: '#78114A',
+                        chapeauGrey: '#1E1E1E', /* رمادي داكن خلفي */
+                        chapeauCard: '#2A2A2A', /* رمادي للبطاقات */
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-chapeauGrey text-gray-200 min-h-screen flex flex-col justify-between">
+
+    <header class="bg-[#181818] shadow-md border-b border-zinc-800 p-4 flex justify-between items-center px-6 md:px-12">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            <span class="text-xl font-bold text-chapeauBurgundy tracking-wide">AutoChapeau</span>
+        </div>
+        <button id="langBtn" onclick="toggleLanguage()" class="bg-chapeauBurgundy text-white px-4 py-1.5 rounded-full text-sm hover:bg-opacity-90 transition">
+            English
+        </button>
+    </header>
+
+    <main class="container mx-auto max-w-xl p-4 my-auto">
+        
+        <div id="loginSection" class="bg-chapeauCard p-8 rounded-2xl shadow-2xl border border-zinc-800 transform transition-all duration-300">
+            <div class="text-center mb-6">
+                <h2 id="loginTitle" class="text-2xl font-bold text-white">مرحباً بك في تصويت AutoChapeau</h2>
+                <p id="loginSubtitle" class="text-chapeauBurgundy font-medium text-sm mt-2">World of luxury - شاركنا رأيك لاختيار الأفضل</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label id="lblName" class="block text-sm font-medium mb-1 text-gray-300">الاسم الكامل</label>
+                    <input type="text" id="userName" required class="w-full p-3 bg-[#1A1A1A] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-chapeauBurgundy text-white text-right">
+                </div>
+                <div>
+                    <label id="lblEmail" class="block text-sm font-medium mb-1 text-gray-300">البريد الإلكتروني الشخصي</label>
+                    <input type="email" id="userEmail" required class="w-full p-3 bg-[#1A1A1A] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-chapeauBurgundy text-white text-left">
+                </div>
+                <button type="submit" id="btnStartVote" class="w-full bg-chapeauBurgundy text-white p-3 rounded-xl font-bold hover:bg-opacity-90 transition shadow-md">
+                    بدء التصويت
+                </button>
+            </form>
+        </div>
+
+        <div id="voteSection" class="hidden bg-chapeauCard p-8 rounded-2xl shadow-2xl border border-zinc-800 transform transition-all duration-300">
+            <h2 id="voteWelcome" class="text-xl font-bold text-white text-center mb-6">الأسئلة الثلاثة للتصويت</h2>
+            
+            <form id="voteForm" onsubmit="handleVoteSubmit(event)" class="space-y-6">
+                <div class="bg-[#222222] p-4 rounded-xl border border-zinc-800">
+                    <label id="q1" class="block font-bold text-gray-200 mb-2">1. من هو الموظف الأكثر محبوبية في الشركة؟</label>
+                    <input type="text" id="ans1" required class="w-full p-2.5 bg-[#1A1A1A] border border-zinc-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-chapeauBurgundy">
+                </div>
+
+                <div class="bg-[#222222] p-4 rounded-xl border border-zinc-800">
+                    <label id="q2" class="block font-bold text-gray-200 mb-2">2. من هو الموظف الأكثر تعاوناً؟</label>
+                    <input type="text" id="ans2" required class="w-full p-2.5 bg-[#1A1A1A] border border-zinc-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-chapeauBurgundy">
+                </div>
+
+                <div class="bg-[#222222] p-4 rounded-xl border border-zinc-800">
+                    <label id="q3" class="block font-bold text-gray-200 mb-2">3. من هو الموظف الأكثر أناقة؟</label>
+                    <input type="text" id="ans3" required class="w-full p-2.5 bg-[#1A1A1A] border border-zinc-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-chapeauBurgundy">
+                </div>
+
+                <button type="submit" id="btnSubmitVote" class="w-full bg-chapeauBurgundy text-white p-3 rounded-xl font-bold hover:bg-opacity-90 transition shadow-md">
+                    إرسال التصويت الفاخر
+                </button>
+            </form>
+        </div>
+
+        <div id="statusSection" class="hidden bg-chapeauCard p-8 rounded-2xl shadow-2xl text-center border border-zinc-800">
+            <div class="text-5xl mb-4">✨</div>
+            <h2 id="statusTitle" class="text-2xl font-bold text-white mb-2">شكراً لك!</h2>
+            <p id="statusMessage" class="text-gray-400">تم تسجيل تصويتك بنجاح، لا يمكنك التصويت مجدداً من هذا الجهاز.</p>
+        </div>
+
+    </main>
+
+    <footer class="text-center p-4 text-xs text-zinc-600 border-t border-zinc-800 bg-[#181818]">
+        &copy; 2026 AutoChapeau - World of luxury. All rights reserved.
+    </footer>
+
+    <div class="text-center my-4">
+        <button onclick="toggleAdminPanel()" class="text-xs text-zinc-500 hover:underline">لوحة التحكم (Admin Panel)</button>
+    </div>
+
+    <div id="adminPanel" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50">
+        <div class="bg-chapeauCard p-6 rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto border border-zinc-800 text-gray-200">
+            <div class="flex justify-between items-center mb-4 border-b border-zinc-800 pb-2">
+                <h3 class="text-lg font-bold text-white">لوحة تحكم مدير النظام</h3>
+                <button onclick="toggleAdminPanel()" class="text-gray-400 font-bold hover:text-white">✕</button>
+            </div>
+            
+            <div class="mb-6 p-4 bg-[#1A1A1A] rounded-xl border border-zinc-800">
+                <label class="block text-sm font-bold mb-2 text-gray-300">تحديد آخر موعد للتصويت (Deadline):</label>
+                <div class="flex space-x-2 space-x-reverse">
+                    <input type="datetime-local" id="deadlineInput" class="bg-[#222222] border border-zinc-700 p-2 rounded-lg text-sm text-white flex-1 focus:outline-none focus:ring-1 focus:ring-chapeauBurgundy">
+                    <button onclick="saveDeadline()" class="bg-chapeauBurgundy text-white px-4 py-2 rounded-lg text-sm font-bold">حفظ الموعد</button>
+                </div>
+                <p id="currentDeadlineText" class="text-xs text-zinc-500 mt-2"></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-[#78114A]/10 p-4 rounded-xl border border-chapeauBurgundy/30 text-center">
+                    <h4 class="text-xs font-bold text-purple-400">الأكثر محبوبية 🏆</h4>
+                    <p id="winner1" class="text-lg font-bold text-white mt-1">-</p>
+                </div>
+                <div class="bg-blue-950/40 p-4 rounded-xl border border-blue-900/40 text-center">
+                    <h4 class="text-xs font-bold text-blue-400">الأكثر تعاوناً 🤝</h4>
+                    <p id="winner2" class="text-lg font-bold text-white mt-1">-</p>
+                </div>
+                <div class="bg-amber-950/40 p-4 rounded-xl border border-amber-900/40 text-center">
+                    <h4 class="text-xs font-bold text-amber-400">الأكثر أناقة ✨</h4>
+                    <p id="winner3" class="text-lg font-bold text-white mt-1">-</p>
+                </div>
+            </div>
+
+            <h4 class="font-bold text-sm mb-2 text-gray-400">قائمة المصوتين والتفاصيل:</h4>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-right border border-zinc-800">
+                    <thead class="bg-[#1A1A1A] text-xs text-gray-400">
+                        <tr>
+                            <th class="p-2 border border-zinc-800">الاسم</th>
+                            <th class="p-2 border border-zinc-800">الإيميل</th>
+                            <th class="p-2 border border-zinc-800">محبوب</th>
+                            <th class="p-2 border border-zinc-800">متعاون</th>
+                            <th class="p-2 border border-zinc-800">أنيق</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚙️ إعدادات الربط بـ Supabase ⚙️
+        const SUPABASE_URL = 'https://kfulbgxwujttrwmgsiyy.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_npb2_INLYR9yWaaIVPDmqw_cUk9gJxu';
+        
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentLang = 'ar';
+        let currentUser = { name: '', email: '' };
+        const ADMIN_PASSWORD = "AutoChapeauAdmin2026"; // كلمة مرور الأدمن
+
+        const langData = {
+            ar: {
+                title: "مرحباً بك في تصويت AutoChapeau", subtitle: "World of luxury - شاركنا رأيك لاختيار الأفضل",
+                lblName: "الاسم الكامل", lblEmail: "البريد الإلكتروني الشخصي", btnStartVote: "بدء التصويت",
+                q1: "1. من هو الموظف الأكثر محبوبية في الشركة؟", q2: "2. من هو الموظف الأكثر تعاوناً؟", q3: "3. من هو الموظف الأكثر أناقة؟",
+                btnSubmitVote: "إرسال التصويت الفاخر", thanks: "شكراً لك!", alreadyVoted: "لقد قمت بالتصويت مسبقاً من هذا الجهاز أو البريد الإلكتروني.",
+                deadlinePassed: "عذراً، انتهت المدة المحددة للتصويت مسبقاً."
+            },
+            en: {
+                title: "Welcome to AutoChapeau Vote", subtitle: "World of luxury - Share your opinion for the best",
+                lblName: "Full Name", lblEmail: "Personal Email", btnStartVote: "Start Voting",
+                q1: "1. Who is the most loved employee in the company?", q2: "2. Who is the most cooperative employee?", q3: "3. Who is the most elegant employee?",
+                btnSubmitVote: "Submit Luxury Vote", thanks: "Thank you!", alreadyVoted: "You have already voted from this device or email.",
+                deadlinePassed: "Sorry, the voting deadline has already passed."
+            }
+        };
+
+        window.onload = function() {
+            checkVotingStatus();
+            loadDeadlineData();
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'العربية';
+            
+            document.getElementById('loginTitle').innerText = langData[currentLang].title;
+            document.getElementById('loginSubtitle').innerText = langData[currentLang].subtitle;
+            document.getElementById('lblName').innerText = langData[currentLang].lblName;
+            document.getElementById('lblEmail').innerText = langData[currentLang].lblEmail;
+            document.getElementById('btnStartVote').innerText = langData[currentLang].btnStartVote;
+            document.getElementById('q1').innerText = langData[currentLang].q1;
+            document.getElementById('q2').innerText = langData[currentLang].q2;
+            document.getElementById('q3').innerText = langData[currentLang].q3;
+            document.getElementById('btnSubmitVote').innerText = langData[currentLang].btnSubmitVote;
+        }
+
+        function checkVotingStatus() {
+            const deadline = localStorage.getItem('vote_deadline');
+            if (deadline && new Date() > new Date(deadline)) {
+                showStatus(langData[currentLang].deadlinePassed);
+                return;
+            }
+            if (localStorage.getItem('has_voted_autochapeau') === 'true') {
+                showStatus(langData[currentLang].alreadyVoted);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            currentUser.name = document.getElementById('userName').value;
+            currentUser.email = document.getElementById('userEmail').value;
+
+            let { data, error } = await supabaseClient.from('votes').select('email').eq('email', currentUser.email);
+            if (data && data.length > 0) {
+                alert(langData[currentLang].alreadyVoted);
+                return;
+            }
+
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('voteSection').classList.remove('hidden');
+        }
+
+        async function handleVoteSubmit(e) {
+            e.preventDefault();
+            
+            const voteData = {
+                name: currentUser.name,
+                email: currentUser.email,
+                ans1: document.getElementById('ans1').value,
+                ans2: document.getElementById('ans2').value,
+                ans3: document.getElementById('ans3').value
+            };
+
+            const { error } = await supabaseClient.from('votes').insert([voteData]);
+            if (error) {
+                alert("خطأ أثناء حفظ البيانات: " + error.message);
+                return;
+            }
+
+            localStorage.setItem('has_voted_autochapeau', 'true');
+            document.getElementById('voteSection').classList.add('hidden');
+            showStatus(langData[currentLang].thanks);
+        }
+
+        function showStatus(msg) {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('voteSection').classList.add('hidden');
+            document.getElementById('statusSection').classList.remove('hidden');
+            document.getElementById('statusMessage').innerText = msg;
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            if (panel.classList.contains('hidden')) {
+                const password = prompt(currentLang === 'ar' ? "الرجاء إدخال كلمة مرور المدير:" : "Please enter admin password:");
+                if (password === ADMIN_PASSWORD) {
+                    panel.classList.remove('hidden');
+                    calculateResults();
+                } else if (password !== null) {
+                    alert(currentLang === 'ar' ? "كلمة المرور خاطئة!" : "Incorrect password!");
+                }
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function saveDeadline() {
+            const dt = document.getElementById('deadlineInput').value;
+            if(dt) {
+                localStorage.setItem('vote_deadline', dt);
+                loadDeadlineData();
+                alert('تم حفظ موعد انتهاء التصويت!');
+            }
+        }
+
+        function loadDeadlineData() {
+            const deadline = localStorage.getItem('vote_deadline');
+            if (deadline) {
+                document.getElementById('currentDeadlineText').innerText = `الموعد الحالي: ${new Date(deadline).toLocaleString('ar-EG')}`;
+            } else {
+                document.getElementById('currentDeadlineText').innerText = "لم يتم تحديد موعد بعد.";
+            }
+        }
+
+        async function calculateResults() {
+            let { data: votesList, error } = await supabaseClient.from('votes').select('*');
+            if (error) {
+                console.error(error);
+                return;
+            }
+
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+            let counts = [{}, {}, {}];
+
+            votesList.forEach(vote => {
+                tbody.innerHTML += `
+                    <tr class="border-b border-zinc-800 hover:bg-[#252525]">
+                        <td class="p-2 border border-zinc-800">${vote.name}</td>
+                        <td class="p-2 border border-zinc-800">${vote.email}</td>
+                        <td class="p-2 border border-zinc-800">${vote.ans1}</td>
+                        <td class="p-2 border border-zinc-800">${vote.ans2}</td>
+                        <td class="p-2 border border-zinc-800">${vote.ans3}</td>
+                    </tr>
+                `;
+                counts[0][vote.ans1] = (counts[0][vote.ans1] || 0) + 1;
+                counts[1][vote.ans2] = (counts[1][vote.ans2] || 0) + 1;
+                counts[2][vote.ans3] = (counts[2][vote.ans3] || 0) + 1;
+            });
+
+            document.getElementById('winner1').innerText = getTopName(counts[0]);
+            document.getElementById('winner2').innerText = getTopName(counts[1]);
+            document.getElementById('winner3').innerText = getTopName(counts[2]);
+        }
+
+        function getTopName(obj) {
+            const keys = Object.keys(obj);
+            if(keys.length === 0) return '-';
+            return keys.reduce((a, b) => obj[a] > obj[b] ? a : b);
+        }
+    </script>
+</body>
+</html>
